@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gradient Craft - Beautiful CSS Gradients</title>
+  <meta name="description" content="Generate beautiful CSS gradients instantly. Copy with one click.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0a0a; color: #fff; min-height: 100vh; }
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+    header { text-align: center; margin-bottom: 3rem; }
+    h1 { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+    .subtitle { color: #888; font-size: 1.1rem; }
+    .preview { width: 100%; height: 280px; border-radius: 16px; margin-bottom: 2rem; transition: all 0.5s ease; cursor: pointer; position: relative; overflow: hidden; }
+    .preview::after { content: 'Click to randomize'; position: absolute; bottom: 16px; right: 20px; background: rgba(0,0,0,0.5); padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; color: #fff; opacity: 0; transition: opacity 0.3s; }
+    .preview:hover::after { opacity: 1; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+    .control-group { background: #141414; border-radius: 12px; padding: 1.25rem; border: 1px solid #222; }
+    .control-group label { display: block; font-size: 0.85rem; color: #888; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .color-row { display: flex; align-items: center; gap: 0.75rem; }
+    .color-input { width: 48px; height: 48px; border: none; border-radius: 10px; cursor: pointer; background: none; }
+    .color-input::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-input::-webkit-color-swatch { border: 2px solid #333; border-radius: 8px; }
+    .color-hex { background: #1a1a1a; border: 1px solid #333; color: #fff; padding: 0.5rem 0.75rem; border-radius: 8px; font-family: 'SF Mono', monospace; font-size: 0.9rem; width: 120px; }
+    .angle-slider { width: 100%; margin-top: 0.5rem; accent-color: #667eea; }
+    .angle-value { color: #667eea; font-weight: 600; }
+    .code-block { background: #141414; border: 1px solid #222; border-radius: 12px; padding: 1.25rem; position: relative; margin-bottom: 1.5rem; }
+    .code-block code { font-family: 'SF Mono', 'Fira Code', monospace; color: #a8b2d1; font-size: 0.9rem; line-height: 1.6; word-break: break-all; }
+    .copy-btn { position: absolute; top: 12px; right: 12px; background: #667eea; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
+    .copy-btn:hover { background: #764ba2; transform: scale(1.05); }
+    .copy-btn.copied { background: #22c55e; }
+    .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 0.75rem; margin-bottom: 2rem; }
+    .preset { height: 60px; border-radius: 10px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; }
+    .preset:hover { border-color: #667eea; transform: scale(1.05); }
+    .section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: #ccc; }
+    footer { text-align: center; color: #555; font-size: 0.85rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #1a1a1a; }
+    footer a { color: #667eea; text-decoration: none; }
+    @media (max-width: 600px) { .controls { grid-template-columns: 1fr; } h1 { font-size: 1.8rem; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎨 Gradient Craft</h1>
+      <p class="subtitle">Generate beautiful CSS gradients. Click to copy.</p>
+    </header>
+    <div class="preview" id="preview" onclick="randomize()"></div>
+    <div class="controls">
+      <div class="control-group">
+        <label>Color 1</label>
+        <div class="color-row">
+          <input type="color" class="color-input" id="color1" value="#667eea">
+          <input type="text" class="color-hex" id="hex1" value="#667eea">
+        </div>
+      </div>
+      <div class="control-group">
+        <label>Color 2</label>
+        <div class="color-row">
+          <input type="color" class="color-input" id="color2" value="#764ba2">
+          <input type="text" class="color-hex" id="hex2" value="#764ba2">
+        </div>
+      </div>
+      <div class="control-group" style="grid-column: 1 / -1">
+        <label>Angle: <span class="angle-value" id="angleVal">135°</span></label>
+        <input type="range" class="angle-slider" id="angle" min="0" max="360" value="135">
+      </div>
+    </div>
+    <div class="code-block">
+      <code id="cssCode"></code>
+      <button class="copy-btn" id="copyBtn" onclick="copyCSS()">Copy CSS</button>
+    </div>
+    <p class="section-title">Presets</p>
+    <div class="presets" id="presets"></div>
+    <footer>
+      Built by <a href="https://github.com/agentalexalonso" target="_blank">Alex Alonso</a> 🤖
+    </footer>
+  </div>
+  <script>
+    const presets = [
+      ['#667eea','#764ba2'],['#f093fb','#f5576c'],['#4facfe','#00f2fe'],
+      ['#43e97b','#38f9d7'],['#fa709a','#fee140'],['#a18cd1','#fbc2eb'],
+      ['#ffecd2','#fcb69f'],['#ff9a9e','#fecfef'],['#a1c4fd','#c2e9fb'],
+      ['#d4fc79','#96e6a1'],['#84fab0','#8fd3f4'],['#fccb90','#d57eeb'],
+      ['#e0c3fc','#8ec5fc'],['#f5576c','#ff6f91'],['#667eea','#00f2fe'],
+      ['#fddb92','#d1fdff'],['#c1dfc4','#deecdd'],['#0ba360','#3cba92'],
+      ['#00cdac','#8ddad5'],['#f83600','#f9d423']
+    ];
+    const $ = id => document.getElementById(id);
+    const c1 = $('color1'), c2 = $('color2'), h1 = $('hex1'), h2 = $('hex2'), ang = $('angle');
+    function update() {
+      const g = `linear-gradient(${ang.value}deg, ${c1.value}, ${c2.value})`;
+      $('preview').style.background = g;
+      $('cssCode').textContent = `background: ${g};`;
+      $('angleVal').textContent = ang.value + '°';
+      h1.value = c1.value; h2.value = c2.value;
+    }
+    function copyCSS() {
+      navigator.clipboard.writeText($('cssCode').textContent);
+      const btn = $('copyBtn');
+      btn.textContent = 'Copied!'; btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy CSS'; btn.classList.remove('copied'); }, 1500);
+    }
+    function randomize() {
+      const p = presets[Math.floor(Math.random() * presets.length)];
+      c1.value = p[0]; c2.value = p[1];
+      ang.value = Math.floor(Math.random() * 360);
+      update();
+    }
+    function setPreset(a, b) { c1.value = a; c2.value = b; update(); }
+    c1.oninput = c2.oninput = ang.oninput = update;
+    h1.onchange = () => { c1.value = h1.value; update(); };
+    h2.onchange = () => { c2.value = h2.value; update(); };
+    const pc = $('presets');
+    presets.forEach(([a,b]) => {
+      const d = document.createElement('div');
+      d.className = 'preset';
+      d.style.background = `linear-gradient(135deg, ${a}, ${b})`;
+      d.onclick = () => setPreset(a, b);
+      pc.appendChild(d);
+    });
+    update();
+  </script>
+</body>
+</html>
